@@ -351,7 +351,7 @@
   <main class="container">
     <div class="badge-row">
       <span class="pill safe">100% Local Browser Execution · 0 Bytes Uploaded</span>
-      <span class="pill">No Live DB Credentials Needed</span>
+      <span class="pill">No Prod Access · Built by Umit Dopac (IT Ops, Istanbul)</span>
       <a class="pill" href="https://github.com/umut-dpc/supabase-proof-demo" target="_blank" rel="noopener">Open-Source PGlite Harness on GitHub →</a>
       <span class="pill" id="langBar" style="gap:4px;padding:3px 6px;">
         <button type="button" class="lang-btn primary" data-lang="en" style="padding:3px 8px;font-size:11px;">EN</button>
@@ -386,9 +386,9 @@
         <div class="score-header">
           <div>
             <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Launch Readiness Score</div>
-            <div class="score-num" id="scoreNum">100<span style="font-size:1rem;color:var(--muted);">/100</span></div>
+            <div class="score-num" id="scoreNum">—</div>
           </div>
-          <div id="statusBadge" class="status-badge status-PASS">PASS</div>
+          <div id="statusBadge" class="status-badge status-EMPTY">READY</div>
         </div>
 
         <div class="metrics">
@@ -404,6 +404,8 @@
           <span id="copyStatus" class="copy-note"></span>
         </div>
 
+        <div id="resultBridge" style="display:none;margin-bottom:12px;padding:12px 14px;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.08);font-size:13px;line-height:1.45;"></div>
+
         <div class="findings" id="findingsList"></div>
       </div>
     </section>
@@ -412,7 +414,7 @@
       <h2 id="proofHeading">What Static Scanners Still Cannot Prove (Why Teams Ship With Broken Isolation)</h2>
       <p id="proofSubcopy" style="margin:0;color:var(--muted);font-size:0.93rem;">
         Static advisors only inspect SQL syntax. They cannot prove that <strong>real PostgreSQL</strong> returns <code>0 rows</code> when signed-in Tenant B calls an RPC or reads <code>storage.objects</code> under <code>SET LOCAL ROLE authenticated</code>, nor do Postgres backups include Storage bucket files.
-        Our open-source <a href="https://github.com/umut-dpc/supabase-proof-demo" style="color:var(--accent);">supabase-proof-demo</a> runs RED → GREEN behavioral assertions against PostgreSQL 16.4 (<code>PGlite</code>) + SHA-256 DB+Storage restore drills.
+        My open-source <a href="https://github.com/umut-dpc/supabase-proof-demo" style="color:var(--accent);">supabase-proof-demo</a> runs RED → GREEN behavioral assertions against PostgreSQL 16.4 (<code>PGlite</code>) + SHA-256 DB+Storage restore drills.
       </p>
 
       <div class="tiers">
@@ -460,7 +462,7 @@
       </div>
 
       <p id="scopeNote" class="disclaimer">
-        Scope boundary: We work strictly on a Git branch, SQL migrations, and isolated fixtures—never on live customer PII. Founding Pilot rates ($99 / $299 / $599; standard $149 / $349 / $699 after first 3 verified pilots) include written acceptance criteria plus 1 free post-merge re-test on audited commits; not a formal compliance certification. Need an audit without Contra? <a href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" style="color:var(--accent);" target="_blank" rel="noopener">GitHub Intake</a>.
+        Scope boundary: I work strictly on a Git branch, SQL migrations, and isolated fixtures—no prod access and never on live customer PII. Founding Pilot rates ($99 / $299 / $599; standard $149 / $349 / $699 after first 3 verified pilots) include written acceptance criteria plus 1 free post-merge re-test on audited commits; not a formal compliance certification. Need an audit without Contra? <a href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" style="color:var(--accent);" target="_blank" rel="noopener">GitHub Intake</a>.
       </p>
     </section>
   </main>
@@ -475,6 +477,7 @@
     const mPolicies = document.getElementById("mPolicies");
     const mFuncs = document.getElementById("mFuncs");
     const mCrit = document.getElementById("mCrit");
+    const resultBridge = document.getElementById("resultBridge");
     const findingsList = document.getElementById("findingsList");
     const copyStatus = document.getElementById("copyStatus");
 
@@ -507,6 +510,17 @@
       mPolicies.textContent = String(result.summary.policiesChecked);
       mFuncs.textContent = String(result.summary.functionsChecked);
       mCrit.textContent = String(result.summary.criticalCount);
+
+      if (result.status === "FAIL" || result.status === "REVIEW") {
+        const isDemo = sqlInput.value.trim() === SAMPLES.vulnerable.trim();
+        resultBridge.style.display = "block";
+        resultBridge.innerHTML = isDemo
+          ? '<strong>Demo SQL (Synthetic):</strong> Paste your own Supabase SQL above to test your real schema. Want a human check? Export the <code>.md</code> summary and <a href="https://x.com/UmitDopac" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">DM @UmitDopac</a>, or inspect a <a href="https://github.com/umut-dpc/supabase-proof-demo/blob/main/reports/PROOF-REPORT.md" target="_blank" rel="noopener" style="color:var(--accent);">sample proof report</a> · <a href="https://contra.com/s/LNXFNFkY-quick-supabase-migration-and-rls-triage" target="_blank" rel="noopener" style="color:var(--accent);">$99 SQL Triage</a> (review + SQL diffs) vs <a href="https://contra.com/s/kMrUOZBR-4-pillar-supabase-launch-and-recovery-proof-pr" target="_blank" rel="noopener" style="color:var(--accent);">$299 Proof PR</a> (Postgres tests + restore drill).'
+          : '<strong>Flagged issues in your pasted SQL — fixable on a clean Git branch, no prod access.</strong> Export the <code>.md</code> summary and <a href="https://x.com/UmitDopac" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;">DM @UmitDopac</a> for a quick second pair of eyes, view a <a href="https://github.com/umut-dpc/supabase-proof-demo/blob/main/reports/PROOF-REPORT.md" target="_blank" rel="noopener" style="color:var(--accent);">sample proof report</a>, or book <a href="https://contra.com/s/LNXFNFkY-quick-supabase-migration-and-rls-triage" target="_blank" rel="noopener" style="color:var(--accent);">$99 SQL Triage</a> (findings + SQL diffs) / <a href="https://contra.com/s/kMrUOZBR-4-pillar-supabase-launch-and-recovery-proof-pr" target="_blank" rel="noopener" style="color:var(--accent);">$299 Proof PR</a> (tests + SHA-256 restore drill).';
+      } else {
+        resultBridge.style.display = "none";
+        resultBridge.innerHTML = "";
+      }
 
       if (!result.findings.length) {
         findingsList.innerHTML =
@@ -593,7 +607,7 @@
         t3Title: "Full Launch Hardening + Automated PR Guard",
         t3Cta: "Book $599 Hardening on Contra →",
         scopeNote:
-          "Scope boundary: We work strictly on a Git branch, SQL migrations, and isolated fixtures—never on live customer PII. Founding Pilot rates ($99 / $299 / $599; standard $149 / $349 / $699 after first 3 verified pilots) include written acceptance criteria plus 1 free post-merge re-test on audited commits; not a formal compliance certification."
+          "Scope boundary: I work strictly on a Git branch, SQL migrations, and isolated fixtures—no prod access and never on live customer PII. Founding Pilot rates ($99 / $299 / $599; standard $149 / $349 / $699 after first 3 verified pilots) include written acceptance criteria plus 1 free post-merge re-test on audited commits; not a formal compliance certification."
       },
       de: {
         heroTitle: "Supabase / Lovable SQL-Migrations- & DSGVO-Launch-Check (Lokal)",
