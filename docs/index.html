@@ -184,10 +184,11 @@
     }
 
     @media (max-width: 850px) {
-      .proof-strip { grid-template-columns: 1fr; }
+      .proof-strip { grid-template-columns: minmax(0, 1fr); }
     }
 
     .strip-card {
+      min-width: 0;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -249,6 +250,8 @@
 
     .pill {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       align-items: center;
       gap: 6px;
       font-size: 12px;
@@ -289,10 +292,11 @@
     }
 
     @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     .card {
+      min-width: 0;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -400,6 +404,7 @@
     }
 
     .metric {
+      min-width: 0;
       background: #0c121e;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -503,10 +508,11 @@
     }
 
     @media (max-width: 850px) {
-      .tiers { grid-template-columns: 1fr; }
+      .tiers { grid-template-columns: minmax(0, 1fr); }
     }
 
     .tier {
+      min-width: 0;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
