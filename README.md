@@ -25,15 +25,15 @@ npm run proof
 
 Executing `npm run proof` runs both vulnerable (`0001_vulnerable_schema.sql`) and hardened (`0002_hardened_rls.sql`) flows against real PostgreSQL and writes [`reports/PROOF-REPORT.md`](reports/PROOF-REPORT.md) with observed RED → GREEN outputs. To run the same suite in GitHub Actions, copy [`.github/ci-workflow-template.yml`](.github/ci-workflow-template.yml) into `.github/workflows/supabase-proof.yml`.
 
-## Fixed-Scope PR-Only Audit Packages (No Live DB Access)
+## Fixed-Scope PR-Only Founding Pilot Packages (No Live DB Access)
 
-All work happens against a clean Git branch, SQL migrations, and synthetic fixtures—never on live customer PII—and you review and merge every pull request:
+All work happens against a clean Git branch, SQL migrations, and isolated fixtures—never touching live customer PII—and every delivery includes a **Customer-Specific Role × Tenant × Action Access Contract**, **written acceptance criteria**, and **1 free post-merge re-test** on the audited commit scope. (Standard `$149 / $349 / $699` rates resume after the first 3 verified pilots.)
 
-- **Quick Migration & RLS Triage (`$149` · 48h):** Line-by-line review of migrations, RPCs, views, and storage policies + exact SQL fix diffs.
-- **Full 4-Pillar Launch & Recovery Proof PR (`$349` Starter Pilot · 3–4 days):** Multi-tenant RED → GREEN Postgres test suite PR + webhook/secret scan + staging Postgres + Storage SHA-256 restore drill + 1-page Verification Report.
-- **Continuous PR & Recovery Guard (`$149/mo`):** Automated GitHub Actions RLS regression gate + weekly restore checksum drill.
+- **Quick Migration & RLS Triage (`$99` Founding Pilot · 48h):** Line-by-line audit of migrations, RLS, RPCs, views & buckets + Access Contract matrix + prioritized SQL fix diffs.
+- **4-Pillar Launch & Recovery Proof PR (`$299` Founding Pilot · 3–4 days):** Multi-tenant RED → GREEN Postgres PR test suite (incl. Role × Tenant access proofs), webhook/secret scan, **isolated Postgres + Storage SHA-256 Restore Drill**, and a 1-page Verification Report.
+- **Full Launch Hardening + Automated PR Guard (`$599` Founding Pilot · 5–7 days):** Full hardening PR fixes + GitHub Actions RLS regression gate + webhook/Edge patches + 14-day PR regression follow-up. *(Agency Launch Sign-Off Partner pilots welcome.)*
 
-👉 [**Request an Audit via GitHub Intake**](https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml) *(do not post live secrets or PII in public issues)*
+👉 [**Book Fixed-Price on Contra**](https://contra.com/umit_dopac_zzzc5fuk/services) · [**Request Intake via GitHub Issue**](https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml) *(never post live secrets or PII in public issues)*
 
 ## Scope & Disclaimer
-Built strictly on 100% synthetic test fixtures. Covers the tested migrations, webhook handlers, and recovery script only; delivered as a pull request for owner review and deployment. Not a compliance certification or permanent guarantee.
+Demo metrics in `reports/PROOF-REPORT.md` run on 100% synthetic test fixtures. Audits verify only the agreed acceptance criteria and tested commit/migrations (with 1 free post-merge re-test on those tested migrations), delivered via PR for owner merge control—not a legal compliance certification or blanket runtime guarantee.

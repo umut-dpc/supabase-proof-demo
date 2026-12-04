@@ -353,10 +353,16 @@
       <span class="pill safe">100% Local Browser Execution · 0 Bytes Uploaded</span>
       <span class="pill">No Live DB Credentials Needed</span>
       <a class="pill" href="https://github.com/umut-dpc/supabase-proof-demo" target="_blank" rel="noopener">Open-Source PGlite Harness on GitHub →</a>
+      <span class="pill" id="langBar" style="gap:4px;padding:3px 6px;">
+        <button type="button" class="lang-btn primary" data-lang="en" style="padding:3px 8px;font-size:11px;">EN</button>
+        <button type="button" class="lang-btn" data-lang="de" style="padding:3px 8px;font-size:11px;">DE</button>
+        <button type="button" class="lang-btn" data-lang="pt" style="padding:3px 8px;font-size:11px;">PT</button>
+        <button type="button" class="lang-btn" data-lang="tr" style="padding:3px 8px;font-size:11px;">TR</button>
+      </span>
     </div>
 
-    <h1>Supabase / Lovable SQL Migration &amp; Backup Readiness Checker</h1>
-    <p class="subtitle">
+    <h1 id="heroTitle">Supabase / Lovable SQL Migration &amp; Backup Readiness Checker</h1>
+    <p class="subtitle" id="heroSubtitle">
       Paste any AI-generated (Lovable, Bolt, Replit, Claude Code) Supabase SQL schema or migration below.
       Everything runs locally inside your browser to surface silent cross-tenant RLS holes, unguarded
       <code>SECURITY DEFINER</code> RPCs, Storage bucket leaks, missing webhook idempotency keys, and Supabase’s documented DB-only Storage backup blind spot.
@@ -403,8 +409,8 @@
     </section>
 
     <section class="proof-box">
-      <h2>What Static Scanners Still Cannot Prove (Why Teams Ship With Broken Isolation)</h2>
-      <p style="margin:0;color:var(--muted);font-size:0.93rem;">
+      <h2 id="proofHeading">What Static Scanners Still Cannot Prove (Why Teams Ship With Broken Isolation)</h2>
+      <p id="proofSubcopy" style="margin:0;color:var(--muted);font-size:0.93rem;">
         Static advisors only inspect SQL syntax. They cannot prove that <strong>real PostgreSQL</strong> returns <code>0 rows</code> when signed-in Tenant B calls an RPC or reads <code>storage.objects</code> under <code>SET LOCAL ROLE authenticated</code>, nor do Postgres backups include Storage bucket files.
         Our open-source <a href="https://github.com/umut-dpc/supabase-proof-demo" style="color:var(--accent);">supabase-proof-demo</a> runs RED → GREEN behavioral assertions against PostgreSQL 16.4 (<code>PGlite</code>) + SHA-256 DB+Storage restore drills.
       </p>
@@ -412,49 +418,49 @@
       <div class="tiers">
         <div class="tier">
           <div>
-            <div class="pill">48h · Fixed Scope</div>
-            <h3 style="margin:10px 0 4px;">Quick Migration &amp; RLS Triage</h3>
-            <div class="price">$149</div>
-            <ul>
-              <li>Full line-by-line review of migrations, RPCs, views &amp; buckets</li>
+            <div class="pill">48h · Founding Pilot</div>
+            <h3 id="t1Title" style="margin:10px 0 4px;">Quick Migration &amp; RLS Triage</h3>
+            <div class="price">$99</div>
+            <ul id="t1List">
+              <li>Role × Tenant × Action Access Contract + migration/RPC/view review</li>
               <li>Prioritized P0–P2 findings + exact SQL fix diffs</li>
               <li>Zero production DB credentials shared</li>
             </ul>
           </div>
-          <a class="btn-link" href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" target="_blank" rel="noopener">Request via GitHub Intake →</a>
+          <a id="t1Cta" class="btn-link" href="https://contra.com/s/LNXFNFkY-quick-supabase-migration-and-rls-triage" target="_blank" rel="noopener">Book $99 Triage on Contra →</a>
         </div>
 
         <div class="tier featured">
           <div>
-            <div class="pill safe">Most Popular · Starter Pilot</div>
-            <h3 style="margin:10px 0 4px;">4-Pillar PR-Only Launch &amp; Recovery Proof</h3>
-            <div class="price">$349</div>
-            <ul>
-              <li>Cross-tenant RED → GREEN Postgres test PR (you review &amp; merge)</li>
-              <li>Webhook HMAC + replay idempotency &amp; client key scan</li>
-              <li>Staging DB + Storage SHA-256 restore drill + 1-page Verification Report</li>
+            <div id="t2Badge" class="pill safe">Founding Pilot · 1 Free Post-Merge Re-Test</div>
+            <h3 id="t2Title" style="margin:10px 0 4px;">4-Pillar PR-Only Launch &amp; Recovery Proof</h3>
+            <div class="price">$299</div>
+            <ul id="t2List">
+              <li>Customer-specific Role × Tenant RED → GREEN Postgres test PR</li>
+              <li>Webhook HMAC + replay idempotency &amp; client secret scan</li>
+              <li>Isolated DB + Storage SHA-256 restore drill + 1-page Verification Report</li>
             </ul>
           </div>
-          <a class="btn-link primary" href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" target="_blank" rel="noopener">Book $349 PR Pilot →</a>
+          <a id="t2Cta" class="btn-link primary" href="https://contra.com/s/kMrUOZBR-4-pillar-supabase-launch-and-recovery-proof-pr" target="_blank" rel="noopener">Book $299 Proof PR on Contra →</a>
         </div>
 
         <div class="tier">
           <div>
-            <div class="pill">Post-Launch Guard</div>
-            <h3 style="margin:10px 0 4px;">Continuous PR &amp; Recovery Guard</h3>
-            <div class="price">$149<span style="font-size:0.9rem;color:var(--muted);">/mo</span></div>
-            <ul>
-              <li>GitHub Actions RLS regression gate on every AI-authored PR</li>
-              <li>Weekly synthetic Postgres + Storage restore checksum log</li>
-              <li>Cancel anytime — you keep every test file</li>
+            <div class="pill">5–7 Days · Agency Sign-Off Ready</div>
+            <h3 id="t3Title" style="margin:10px 0 4px;">Full Launch Hardening + Automated PR Guard</h3>
+            <div class="price">$599</div>
+            <ul id="t3List">
+              <li>Full hardening PR + GitHub Actions RLS regression gate</li>
+              <li>Webhook/Edge Function patches + 14-day PR regression follow-up</li>
+              <li>Ideal for Lovable/Bolt Agency Launch Security Sign-Off pilots</li>
             </ul>
           </div>
-          <a class="btn-link" href="https://github.com/umut-dpc/supabase-proof-demo/blob/main/reports/PROOF-REPORT.md" target="_blank" rel="noopener">See Sample Proof Report →</a>
+          <a id="t3Cta" class="btn-link" href="https://contra.com/s/BrNEcbeo-full-supabase-launch-hardening-automated-pr-guard" target="_blank" rel="noopener">Book $599 Hardening on Contra →</a>
         </div>
       </div>
 
-      <p class="disclaimer">
-        Scope boundary: We work strictly on a Git branch, SQL migrations, and synthetic test fixtures—never on live customer PII—and delivered reports verify only the tested commit/migrations (not legal compliance certification).
+      <p id="scopeNote" class="disclaimer">
+        Scope boundary: We work strictly on a Git branch, SQL migrations, and isolated fixtures—never on live customer PII. Founding Pilot rates ($99 / $299 / $599; standard $149 / $349 / $699 after first 3 verified pilots) include written acceptance criteria plus 1 free post-merge re-test on audited commits; not a formal compliance certification. Need an audit without Contra? <a href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" style="color:var(--accent);" target="_blank" rel="noopener">GitHub Intake</a>.
       </p>
     </section>
   </main>
@@ -572,6 +578,93 @@
       URL.revokeObjectURL(url);
       copyStatus.textContent = "Downloaded .md";
     });
+
+    const I18N = {
+      en: {
+        heroTitle: "Supabase / Lovable SQL Migration & Backup Readiness Checker",
+        heroSubtitle:
+          "Paste any AI-generated (Lovable, Bolt, Replit, Claude Code) Supabase SQL schema or migration below. Everything runs locally inside your browser to surface silent cross-tenant RLS holes, unguarded SECURITY DEFINER RPCs, Storage bucket leaks, missing webhook idempotency keys, and Supabase’s documented DB-only Storage backup blind spot.",
+        proofHeading: "What Static Scanners Still Cannot Prove (Why Teams Ship With Broken Isolation)",
+        t1Title: "Quick Migration & RLS Triage",
+        t1Cta: "Book $99 Triage on Contra →",
+        t2Badge: "Founding Pilot · 1 Free Post-Merge Re-Test",
+        t2Title: "4-Pillar PR-Only Launch & Recovery Proof",
+        t2Cta: "Book $299 Proof PR on Contra →",
+        t3Title: "Full Launch Hardening + Automated PR Guard",
+        t3Cta: "Book $599 Hardening on Contra →",
+        scopeNote:
+          "Scope boundary: We work strictly on a Git branch, SQL migrations, and isolated fixtures—never on live customer PII. Founding Pilot rates ($99 / $299 / $599; standard $149 / $349 / $699 after first 3 verified pilots) include written acceptance criteria plus 1 free post-merge re-test on audited commits; not a formal compliance certification."
+      },
+      de: {
+        heroTitle: "Supabase / Lovable SQL-Migrations- & DSGVO-Launch-Check (Lokal)",
+        heroSubtitle:
+          "Fügen Sie Ihre KI-generierte Supabase-Migration (Lovable, Bolt, Cursor, Claude Code) ein. 100 % lokale Browser-Analyse ohne Upload: erkennt mandantenübergreifende RLS-Lücken, unsichere SECURITY-DEFINER-RPCs, offene Storage-Buckets und das bekannte DB-only Backup-Risiko – relevant vor dem Go-Live und zur 72-Stunden-DSGVO-Risikominimierung.",
+        proofHeading: "Was statische Scanner nicht beweisen (Rollen×Mandanten-Zugriffsvertrag statt Syntax-Check)",
+        t1Title: "Schnell-Triage: Migrationen, RLS & Zugriffsvertrag",
+        t1Cta: "$99 Pilot auf Contra buchen →",
+        t2Badge: "Founding Pilot · 1× kostenloser Post-Merge-Re-Test",
+        t2Title: "4-Säulen PR Launch & DB+Storage Recovery-Beweis",
+        t2Cta: "$299 Proof-PR auf Contra buchen →",
+        t3Title: "Vollständige Härtung + GitHub Actions RLS-Gate",
+        t3Cta: "$599 Härtung & Agentur-Sign-Off →",
+        scopeNote:
+          "Leistungsgrenze: Arbeit ausschließlich auf sauberem Git-Branch mit synthetischen Testdaten – ohne Live-Kundendaten. Inklusive schriftlichem Rollen×Mandanten-Zugriffsvertrag und 1× kostenlosem Re-Test nach dem Merge auf demselben Commit; keine Rechts- oder DSGVO-Zertifizierung."
+      },
+      pt: {
+        heroTitle: "Verificador Local de Migrations Supabase / Lovable (0 Bytes Enviados)",
+        heroSubtitle:
+          "Cole sua migration SQL do Supabase gerada por Lovable, Bolt, Cursor ou Claude Code. Tudo roda localmente no navegador para expor vazamentos cross-tenant de RLS, RPCs SECURITY DEFINER sem guarda, buckets do Storage abertos e o ponto cego dos backups sem Storage.",
+        proofHeading: "Código versionado em Git + Provas Reais em PostgreSQL (Sem Acesso ao Banco de Produção)",
+        t1Title: "Triagem Rápida de Migrations & Contrato de Acesso",
+        t1Cta: "Reservar Piloto $99 no Contra →",
+        t2Badge: "Founding Pilot · 1 Re-teste Grátis Pós-Merge",
+        t2Title: "PR de Isolamento & Prova de Restauração SHA-256",
+        t2Cta: "Reservar Proof PR $299 no Contra →",
+        t3Title: "Hardening Completo + Guard Automático em CI",
+        t3Cta: "Reservar $599 + Gate de Agência →",
+        scopeNote:
+          "Escopo: Trabalho 100% em branch Git e fixtures sintéticas—nunca em dados reais de produção. Inclui contrato de acesso Role×Tenant por escrito e 1 re-teste grátis pós-merge no commit auditado; não substitui certificação legal."
+      },
+      tr: {
+        heroTitle: "Supabase / Lovable SQL Migration & Yedek Kurtarma Ön Kontrolü (Tarayıcı İçi)",
+        heroSubtitle:
+          "Lovable, Bolt, Replit veya Claude Code ile üretilen Supabase SQL migration kodunu yapıştırın. Tek bayt sunucuya göndermeden tarayıcıda kiracılar arası RLS açıklarını, SECURITY DEFINER RPC sızıntılarını, Storage kova kurallarını ve DB-only yedek kör noktasını ortaya çıkarır.",
+        proofHeading: "Statik Tarayıcıların Kanıtlayamadığı Gerçek İzolasyon ve Kurtarma Testi",
+        t1Title: "Hızlı Migration, RLS & Erişim Sözleşmesi Triage",
+        t1Cta: "Contra'da $99 Pilot Ayırt →",
+        t2Badge: "Founding Pilot · Merge Sonrası 1 Ücretsiz Yeniden Test",
+        t2Title: "4 Sütunlu PR-Only İzolasyon & SHA-256 Kurtarma Kanıtı",
+        t2Cta: "Contra'da $299 Proof PR Ayırt →",
+        t3Title: "Tam Sertleştirme + Otomatik CI PR Kapısı",
+        t3Cta: "Contra'da $599 Tam Paket →",
+        scopeNote:
+          "Kapsam sınırı: Tüm çalışma temiz Git dalında ve sentetik verilerle yapılır; canlı müşteri verisi istenmez. Founding Pilot ($99/$299/$599) teslimatı yazılı kabul kriteri ve merge sonrası 1 ücretsiz yeniden test içerir; yasal uyumluluk sertifikası değildir."
+      }
+    };
+
+    function applyLang(code) {
+      const dict = I18N[code] || I18N.en;
+      const active = I18N[code] ? code : "en";
+      document.documentElement.lang = active;
+      for (const [id, val] of Object.entries(dict)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("primary", btn.dataset.lang === active);
+      });
+      const url = new URL(window.location.href);
+      if (active === "en") url.searchParams.delete("lang");
+      else url.searchParams.set("lang", active);
+      window.history.replaceState({}, "", url);
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    const initialLang = new URLSearchParams(window.location.search).get("lang")?.toLowerCase();
+    if (initialLang && I18N[initialLang]) applyLang(initialLang);
 
     // Boot immediately with the vulnerable Lovable demo so first-time visitors see instant signal
     sqlInput.value = SAMPLES.vulnerable;
