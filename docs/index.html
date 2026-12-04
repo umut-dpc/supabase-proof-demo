@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zero-Upload Supabase SQL &amp; RLS Launch Checker | PR-Only Proof</title>
+  <meta name="description" content="100% local in-browser Supabase SQL migration &amp; RLS launch checker. Zero uploads, zero database credentials required. Built by the PR-only Launch &amp; Recovery Proof Harness." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-alt: #182133;
+      --border: #263248;
+      --text: #e8eef8;
+      --muted: #9aa9c4;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.12);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --blue-bg: rgba(56, 189, 248, 0.12);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #132136 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--accent);
+    }
+
+    .pill.safe {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      max-width: 78ch;
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button, .btn-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+
+    button:hover, .btn-link:hover {
+      border-color: var(--accent);
+      background: #1d283d;
+    }
+
+    button.primary, .btn-link.primary {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #06121e;
+    }
+
+    button.primary:hover, .btn-link.primary:hover {
+      background: #38bdf8;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 430px;
+      resize: vertical;
+      background: #080c13;
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .score-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .status-FAIL { background: var(--red-bg); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .status-REVIEW { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .status-PASS, .status-EMPTY { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: #0c121e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .metric span {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .findings {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .finding {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 9px;
+      padding: 11px 12px;
+      background: #0d1320;
+    }
+
+    .sev-CRITICAL { border-left-color: var(--red); }
+    .sev-HIGH { border-left-color: var(--amber); }
+    .sev-MEDIUM { border-left-color: var(--accent); }
+    .sev-INFO { border-left-color: #64748b; }
+
+    .finding-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .sev-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-CRITICAL { background: var(--red-bg); color: var(--red); }
+    .tag-HIGH { background: var(--amber-bg); color: var(--amber); }
+    .tag-MEDIUM { background: var(--blue-bg); color: var(--accent); }
+    .tag-INFO { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+    .finding h3 {
+      margin: 4px 0 5px;
+      font-size: 0.94rem;
+    }
+
+    .finding p {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .fix {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .proof-box {
+      margin-top: 22px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(52, 211, 153, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .proof-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 850px) {
+      .tiers { grid-template-columns: 1fr; }
+    }
+
+    .tier {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tier.featured {
+      border-color: var(--accent);
+      background: #141e30;
+    }
+
+    .price {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tier ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .tier li { margin-bottom: 5px; }
+
+    .disclaimer {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .copy-note {
+      font-size: 12px;
+      color: var(--green);
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="badge-row">
+      <span class="pill safe">100% Local Browser Execution · 0 Bytes Uploaded</span>
+      <span class="pill">No Live DB Credentials Needed</span>
+      <a class="pill" href="https://github.com/umut-dpc/supabase-proof-demo" target="_blank" rel="noopener">Open-Source PGlite Harness on GitHub →</a>
+    </div>
+
+    <h1>Supabase / Lovable SQL Migration &amp; Backup Readiness Checker</h1>
+    <p class="subtitle">
+      Paste any AI-generated (Lovable, Bolt, Replit, Claude Code) Supabase SQL schema or migration below.
+      Everything runs locally inside your browser to surface silent cross-tenant RLS holes, unguarded
+      <code>SECURITY DEFINER</code> RPCs, Storage bucket leaks, missing webhook idempotency keys, and Supabase’s documented DB-only Storage backup blind spot.
+    </p>
+
+    <section class="grid">
+      <div class="card">
+        <div class="toolbar">
+          <button type="button" id="btnVuln">Load Vulnerable Lovable Demo</button>
+          <button type="button" id="btnHardened">Load Hardened PR Demo</button>
+          <button type="button" class="primary" id="btnAudit">Run Local Audit</button>
+          <button type="button" id="btnClear">Clear</button>
+        </div>
+        <textarea id="sqlInput" aria-label="Supabase SQL Migration Input" spellcheck="false" placeholder="Paste your Supabase SQL migration or schema here... Nothing leaves your browser."></textarea>
+        <p class="disclaimer">
+          Zero telemetry, zero external requests, zero analytics. Never paste production credentials here — even locally, the scanner will flag embedded secret keys immediately.
+        </p>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <div class="score-header">
+          <div>
+            <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Launch Readiness Score</div>
+            <div class="score-num" id="scoreNum">100<span style="font-size:1rem;color:var(--muted);">/100</span></div>
+          </div>
+          <div id="statusBadge" class="status-badge status-PASS">PASS</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><strong id="mTables">0</strong><span>Tables</span></div>
+          <div class="metric"><strong id="mPolicies">0</strong><span>Policies</span></div>
+          <div class="metric"><strong id="mFuncs">0</strong><span>Functions</span></div>
+          <div class="metric"><strong id="mCrit">0</strong><span>Critical</span></div>
+        </div>
+
+        <div class="toolbar" style="margin-bottom:12px;">
+          <button type="button" id="btnCopyMd">Copy Markdown Summary</button>
+          <button type="button" id="btnDownloadMd">Download .md Report</button>
+          <span id="copyStatus" class="copy-note"></span>
+        </div>
+
+        <div class="findings" id="findingsList"></div>
+      </div>
+    </section>
+
+    <section class="proof-box">
+      <h2>What Static Scanners Still Cannot Prove (Why Teams Ship With Broken Isolation)</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.93rem;">
+        Static advisors only inspect SQL syntax. They cannot prove that <strong>real PostgreSQL</strong> returns <code>0 rows</code> when signed-in Tenant B calls an RPC or reads <code>storage.objects</code> under <code>SET LOCAL ROLE authenticated</code>, nor do Postgres backups include Storage bucket files.
+        Our open-source <a href="https://github.com/umut-dpc/supabase-proof-demo" style="color:var(--accent);">supabase-proof-demo</a> runs RED → GREEN behavioral assertions against PostgreSQL 16.4 (<code>PGlite</code>) + SHA-256 DB+Storage restore drills.
+      </p>
+
+      <div class="tiers">
+        <div class="tier">
+          <div>
+            <div class="pill">48h · Fixed Scope</div>
+            <h3 style="margin:10px 0 4px;">Quick Migration &amp; RLS Triage</h3>
+            <div class="price">$149</div>
+            <ul>
+              <li>Full line-by-line review of migrations, RPCs, views &amp; buckets</li>
+              <li>Prioritized P0–P2 findings + exact SQL fix diffs</li>
+              <li>Zero production DB credentials shared</li>
+            </ul>
+          </div>
+          <a class="btn-link" href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" target="_blank" rel="noopener">Request via GitHub Intake →</a>
+        </div>
+
+        <div class="tier featured">
+          <div>
+            <div class="pill safe">Most Popular · Starter Pilot</div>
+            <h3 style="margin:10px 0 4px;">4-Pillar PR-Only Launch &amp; Recovery Proof</h3>
+            <div class="price">$349</div>
+            <ul>
+              <li>Cross-tenant RED → GREEN Postgres test PR (you review &amp; merge)</li>
+              <li>Webhook HMAC + replay idempotency &amp; client key scan</li>
+              <li>Staging DB + Storage SHA-256 restore drill + 1-page Verification Report</li>
+            </ul>
+          </div>
+          <a class="btn-link primary" href="https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml" target="_blank" rel="noopener">Book $349 PR Pilot →</a>
+        </div>
+
+        <div class="tier">
+          <div>
+            <div class="pill">Post-Launch Guard</div>
+            <h3 style="margin:10px 0 4px;">Continuous PR &amp; Recovery Guard</h3>
+            <div class="price">$149<span style="font-size:0.9rem;color:var(--muted);">/mo</span></div>
+            <ul>
+              <li>GitHub Actions RLS regression gate on every AI-authored PR</li>
+              <li>Weekly synthetic Postgres + Storage restore checksum log</li>
+              <li>Cancel anytime — you keep every test file</li>
+            </ul>
+          </div>
+          <a class="btn-link" href="https://github.com/umut-dpc/supabase-proof-demo/blob/main/reports/PROOF-REPORT.md" target="_blank" rel="noopener">See Sample Proof Report →</a>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        Scope boundary: We work strictly on a Git branch, SQL migrations, and synthetic test fixtures—never on live customer PII—and delivered reports verify only the tested commit/migrations (not legal compliance certification).
+      </p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { analyzeSupabaseSql, renderAuditMarkdown, SAMPLES } from "./sql-audit.js";
+
+    const sqlInput = document.getElementById("sqlInput");
+    const scoreNum = document.getElementById("scoreNum");
+    const statusBadge = document.getElementById("statusBadge");
+    const mTables = document.getElementById("mTables");
+    const mPolicies = document.getElementById("mPolicies");
+    const mFuncs = document.getElementById("mFuncs");
+    const mCrit = document.getElementById("mCrit");
+    const findingsList = document.getElementById("findingsList");
+    const copyStatus = document.getElementById("copyStatus");
+
+    let latestResult = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function runAudit() {
+      const result = analyzeSupabaseSql(sqlInput.value);
+      latestResult = result;
+
+      scoreNum.innerHTML = `${result.score}<span style="font-size:1rem;color:var(--muted);">/100</span>`;
+      statusBadge.className = `status-badge status-${result.status}`;
+      statusBadge.textContent =
+        result.status === "FAIL"
+          ? "FAIL — Launch Risk"
+          : result.status === "REVIEW"
+          ? "REVIEW — Needs Hardening"
+          : result.status === "EMPTY"
+          ? "READY"
+          : "PASS — Clean SQL Checks";
+
+      mTables.textContent = String(result.summary.tablesChecked);
+      mPolicies.textContent = String(result.summary.policiesChecked);
+      mFuncs.textContent = String(result.summary.functionsChecked);
+      mCrit.textContent = String(result.summary.criticalCount);
+
+      if (!result.findings.length) {
+        findingsList.innerHTML =
+          '<div class="finding sev-INFO"><p style="margin:0;">Paste SQL above or load one of the demo schemas to inspect findings locally.</p></div>';
+        return;
+      }
+
+      findingsList.innerHTML = result.findings
+        .map(
+          (f) => `
+        <article class="finding sev-${escapeHtml(f.severity)}">
+          <div class="finding-top">
+            <span class="sev-tag tag-${escapeHtml(f.severity)}">${escapeHtml(f.severity)}</span>
+            <span style="font-size:12px;color:var(--muted);">Line ${Number(f.line)} · <code>${escapeHtml(f.object)}</code></span>
+          </div>
+          <h3>${escapeHtml(f.title)}</h3>
+          <p>${escapeHtml(f.detail)}</p>
+          <div class="fix"><strong>Fix:</strong> ${escapeHtml(f.remediation)}</div>
+        </article>`
+        )
+        .join("");
+    }
+
+    document.getElementById("btnVuln").addEventListener("click", () => {
+      sqlInput.value = SAMPLES.vulnerable;
+      copyStatus.textContent = "";
+      runAudit();
+    });
+
+    document.getElementById("btnHardened").addEventListener("click", () => {
+      sqlInput.value = SAMPLES.hardened;
+      copyStatus.textContent = "";
+      runAudit();
+    });
+
+    document.getElementById("btnAudit").addEventListener("click", () => {
+      copyStatus.textContent = "";
+      runAudit();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      sqlInput.value = "";
+      copyStatus.textContent = "";
+      runAudit();
+    });
+
+    document.getElementById("btnCopyMd").addEventListener("click", async () => {
+      if (!latestResult) runAudit();
+      const md = renderAuditMarkdown(latestResult);
+      try {
+        await navigator.clipboard.writeText(md);
+        copyStatus.textContent = "Copied Markdown report";
+      } catch {
+        copyStatus.textContent = "Clipboard blocked — use Download .md";
+      }
+    });
+
+    document.getElementById("btnDownloadMd").addEventListener("click", () => {
+      if (!latestResult) runAudit();
+      const md = renderAuditMarkdown(latestResult);
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "supabase-sql-readiness-report.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      copyStatus.textContent = "Downloaded .md";
+    });
+
+    // Boot immediately with the vulnerable Lovable demo so first-time visitors see instant signal
+    sqlInput.value = SAMPLES.vulnerable;
+    runAudit();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "supabase-launch-recovery-proof",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PR-only Supabase multi-tenant RLS, webhook idempotency, secret exposure, and Postgres+Storage recovery proof harness (synthetic data only).",
+  "scripts": {
+    "test": "node --test tests/proof.test.mjs tests/sql-audit.test.mjs",
+    "proof": "node scripts/run-proof.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "drill:recovery": "node scripts/recovery-drill.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-04T12:23:18.508Z",
+  "postgresEngine": "PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+  "syntheticFixturesOnly": true,
+  "before": {
+    "dbAndWebhook": {
+      "pgVersion": "PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+      "crossTenantRows": 1,
+      "ownTenantRows": 1,
+      "rpcLeakedRows": 1,
+      "storageLeakedObjects": 1,
+      "forgedAccepted": true,
+      "firstValidStatus": 200,
+      "replayOutcome": "blindly_inserted",
+      "webhookRowsInserted": 2,
+      "webhookCreditedCents": 19800
+    },
+    "secrets": {
+      "file": "client.vulnerable.js",
+      "findingCount": 3,
+      "passed": false,
+      "findings": [
+        {
+          "type": "privileged_jwt_in_frontend",
+          "role": "service_role",
+          "snippet": "eyJhbGciOiJIUzI1NiIsInR5..."
+        },
+        {
+          "type": "public_env_var_secret_name",
+          "variable": "VITE_SUPABASE_SERVICE_ROLE_KEY"
+        },
+        {
+          "type": "hardcoded_secret_prefix",
+          "prefix": "sk_live_synthe..."
+        }
+      ]
+    },
+    "recovery": {
+      "mode": "db-only",
+      "passed": false,
+      "dbRowsExpected": 2,
+      "dbRowsRestored": 2,
+      "blobsExpected": 2,
+      "blobsIntact": 0,
+      "orphanReferences": 2,
+      "missingBlobs": [
+        "11111111-1111-4111-8111-111111111111/contract-q4.pdf",
+        "22222222-2222-4222-8222-222222222222/onboarding.pdf"
+      ],
+      "checksumDetails": [],
+      "rlsLeakOnRestoredDb": 0
+    }
+  },
+  "after": {
+    "dbAndWebhook": {
+      "pgVersion": "PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+      "crossTenantRows": 0,
+      "ownTenantRows": 1,
+      "rpcLeakedRows": 0,
+      "storageLeakedObjects": 0,
+      "forgedAccepted": false,
+      "firstValidStatus": 201,
+      "replayOutcome": "duplicate_ignored",
+      "webhookRowsInserted": 1,
+      "webhookCreditedCents": 9900
+    },
+    "secrets": {
+      "file": "client.hardened.js",
+      "findingCount": 0,
+      "passed": true,
+      "findings": []
+    },
+    "recovery": {
+      "mode": "full",
+      "passed": true,
+      "dbRowsExpected": 2,
+      "dbRowsRestored": 2,
+      "blobsExpected": 2,
+      "blobsIntact": 2,
+      "orphanReferences": 0,
+      "missingBlobs": [],
+      "checksumDetails": [
+        {
+          "path": "11111111-1111-4111-8111-111111111111/contract-q4.pdf",
+          "sha256": "9a1b44e9175b9c610083057dc39c0dfdd9502a1c9548330a46583acaff28b313",
+          "match": true
+        },
+        {
+          "path": "22222222-2222-4222-8222-222222222222/onboarding.pdf",
+          "sha256": "9f02593481005a6318b4550680f8f4d12cbb54ac9832f2359a55263ccc2dcd0f",
+          "match": true
+        }
+      ],
+      "rlsLeakOnRestoredDb": 0
+    }
+  },
+  "allHardenedChecksPassed": true
+}

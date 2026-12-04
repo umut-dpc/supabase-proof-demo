@@ -1,0 +1,48 @@
+name: Request PR-Only Supabase Launch & Recovery Proof
+description: Request a zero-live-DB-access GitHub PR security + backup recovery proof package.
+title: "[Proof Request]: "
+labels: ["proof-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Security Notice — NEVER Share Production Secrets or Live User Data Here
+        GitHub issues in this repository are public. **Do NOT paste database passwords, `.env` values, `service_role` keys, or real user PII.**
+        Share only non-sensitive stack details and how you would like to coordinate privately on a clean branch/migration copy.
+
+  - type: dropdown
+    id: package_tier
+    attributes:
+      label: Package Scope
+      description: Fixed-scope PR-only delivery (zero live production DB access).
+      options:
+        - "Quick Migration & RLS Triage ($149 · 48h)"
+        - "Full 4-Pillar Launch & Recovery Proof PR ($349 Starter Pilot · 3-4 days)"
+        - "Ongoing PR & Recovery Guard ($149/mo)"
+    validations:
+      required: true
+
+  - type: input
+    id: builder_stack
+    attributes:
+      label: How was the app built?
+      placeholder: "e.g. Lovable + Supabase + Stripe, Bolt.new, Replit, Claude Code + Next.js"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_summary
+    attributes:
+      label: High-level scope & main concern (no secrets/PII)
+      description: Mention approximate table count, whether you use Supabase Storage / payment webhooks, and your target launch timeline.
+      placeholder: "e.g. ~8 multi-tenant tables, 1 private document bucket, Stripe checkout webhook, launching next week."
+    validations:
+      required: true
+
+  - type: input
+    id: contact_channel
+    attributes:
+      label: Private follow-up handle (GitHub username, Contra, Upwork, or work email)
+      placeholder: "e.g. @yourhandle or work email"
+    validations:
+      required: true
