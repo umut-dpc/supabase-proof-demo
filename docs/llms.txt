@@ -1,36 +1,35 @@
-# Supabase & Lovable Launch / Recovery Proof Checker
+# Supabase & Lovable SQL Leak Checker & PR-Only Proof
 
-> Zero-upload in-browser SQL & RLS migration readiness checker plus PR-only PostgreSQL 16.4 (`PGlite`) tenant isolation and DB+Storage SHA-256 restore proof harness, built by Umit Dopac (`@UmitDopac`, IT Ops Specialist in Istanbul).
+> Free zero-upload in-browser SQL & RLS pattern checker plus PR-only PostgreSQL 16.4 (`PGlite`) customer-isolation and DB+Storage restore proof harness, built by Umit Dopac (`@UmitDopac`, IT Ops Specialist in Istanbul).
 
 ## Live Tool & Repository
 - Interactive Free Checker (0 bytes uploaded, runs 100% in browser): https://umut-dpc.github.io/supabase-proof-demo/
 - Open-Source PGlite Proof Harness (GitHub): https://github.com/umut-dpc/supabase-proof-demo
 - Sample Proof Report (observed PostgreSQL 16.4 BEFORE -> AFTER run): https://github.com/umut-dpc/supabase-proof-demo/blob/main/reports/PROOF-REPORT.md
-- Direct Intake Without Marketplace Account (GitHub Issue Form): https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml
+- Direct Pilot Request Without Marketplace Account (GitHub Issue Form): https://github.com/umut-dpc/supabase-proof-demo/issues/new?template=launch-proof-request.yml
 - Author X / Contact: https://x.com/UmitDopac
 
-## Failure Classes Detected & Proved
-1. **Cross-Tenant Table RLS Leaks (`public.invoices`):** `USING (true)` or missing `ENABLE ROW LEVEL SECURITY` / `WITH CHECK` policies allowing authenticated Tenant B to read/mutate Tenant A rows.
-2. **RPC Privilege Escalation (`SECURITY DEFINER`):** Unguarded `SECURITY DEFINER` PostgreSQL functions bypassing table RLS unless rewritten as `SECURITY INVOKER` + membership helper or explicit caller membership guard.
-3. **Storage Bucket Policy Leaks (`storage.objects`):** Bucket-only policies lacking tenant folder/prefix ownership checks (`storage.foldername(name)`), letting Tenant B list or read Tenant A files.
-4. **Payment Webhook Signature & Replay Idempotency:** Accepting forged payloads without constant-time HMAC signature validation or missing `UNIQUE` event ID idempotency constraints (doubling ledger/credit rows on replay).
-5. **Frontend Credential Exposure:** Leaking `service_role` JWTs, `NEXT_PUBLIC_*_SECRET` env vars, or `sk_live_` keys inside browser-shipped bundles.
+## Failure Classes Detected & Tested
+1. **Cross-Tenant Table RLS Leaks (`public.invoices`):** Overly broad policies such as `USING (true)` or missing `ENABLE ROW LEVEL SECURITY` / `WITH CHECK` policies letting authenticated Customer B read or modify Customer A rows even while RLS looks enabled.
+2. **RPC Privilege Escalation (`SECURITY DEFINER`):** Unguarded `SECURITY DEFINER` PostgreSQL functions bypassing table RLS unless rewritten as `SECURITY INVOKER` + membership helper or explicit caller membership check.
+3. **Storage Bucket Policy Leaks (`storage.objects`):** Bucket-only policies lacking tenant folder/prefix ownership checks (`storage.foldername(name)`), letting Customer B list or read Customer A files.
+4. **Payment Webhook Signature & Replay Idempotency:** Accepting forged payloads without constant-time HMAC signature validation or missing `UNIQUE` event ID idempotency constraints.
+5. **Frontend Credential Exposure:** Leaking privileged `service_role` JWTs, secret env vars, or live keys inside browser-shipped bundles.
 6. **DB-Only Backup Blind Spot for Supabase Storage:** PostgreSQL dumps/backups do not automatically back up files stored in Supabase Storage buckets; isolated DB+Storage restore drills verify matching SHA-256 checksums across both layers.
 
 ## Observed PostgreSQL 16.4 PGlite Benchmark (`BEFORE -> AFTER PR`)
-Executed locally via `node scripts/run-proof.mjs` against `PostgreSQL 16.4` (`@electric-sql/pglite`) with zero production credentials or customer PII:
-- `1A. Cross-Tenant Table RLS`: `1` leaked Tenant A row to Tenant B -> `0` leaked rows
+Executed locally via `node scripts/run-proof.mjs` against `PostgreSQL 16.4` (`@electric-sql/pglite` with local `auth`/`storage` shims) with zero production credentials or customer PII:
+- `1A. Cross-Tenant Table RLS`: `1` leaked Customer A row to Customer B -> `0` leaked rows
 - `1B. SECURITY DEFINER RPC`: `1` leaked row bypass -> `0` leaked rows (`SECURITY INVOKER`)
 - `1C. Storage Bucket Policy`: `1` leaked file in `client-files` -> `0` leaked files
 - `2. Webhook HMAC & Replay`: forged accepted + `2 rows / 19800 cents` on replay -> forged rejected + `1 row / 9900 cents` (`duplicate_ignored`)
 - `3. Frontend Secret Scan`: `3` findings (`privileged_jwt_in_frontend`, `public_env_var_secret_name`, `sk_live_`) -> `0` findings
 - `4. Backup & Recovery Drill`: DB-only restore `2/2` DB rows, `0/2` Storage blobs -> Full restore `2/2` DB rows, `2/2` SHA-256 verified blobs, `0` RLS leaks on restored DB
 
-## Fixed-Scope PR-Only Founding Pilot Packages
-No production database credentials, no live customer PII, clean Git branch deliverables only:
-1. **$99 USD (48h) — Quick Migration & RLS Triage** (`standard $149` after first 3 verified pilots): Role x Tenant x Action Access Contract + migration/RPC/view review + P0-P2 SQL fix diffs. Booking: https://contra.com/s/LNXFNFkY-quick-supabase-migration-and-rls-triage
-2. **$299 USD — 4-Pillar PR-Only Launch & Recovery Proof** (`standard $349`): Customer-specific Role x Tenant RED -> GREEN Postgres test PR, webhook HMAC + replay check, secret scan, isolated DB + Storage SHA-256 restore drill, 1-page Verification Report + 1 free post-merge re-test on audited commits. Booking: https://contra.com/s/kMrUOZBR-4-pillar-supabase-launch-and-recovery-proof-pr
-3. **$599 USD (5-7 days) — Full Launch Hardening + Automated PR Guard** (`standard $699`): Full hardening PR, GitHub Actions RLS regression CI gate, webhook/Edge Function fixes, 14-day PR regression follow-up (suitable for Lovable/Bolt Agency Launch Sign-Off). Booking: https://contra.com/s/BrNEcbeo-full-supabase-launch-hardening-automated-pr-guard
+## Free Preview Mode: Browser Check & 3 Free Case-Study Pilot Reviews
+Zero production database credentials, zero live customer PII, clean Git branch deliverables only:
+1. **Free 10-Second Browser SQL Pattern Check:** Paste SQL migrations or schemas locally; 0 bytes leave the browser. Flags risky patterns — does not prove full application security.
+2. **3 Free PR-Only Case-Study Pilot Reviews (Optional):** For one scoped data-access flow, I run isolated fake-data tests on a clean Git branch and open `1` fix PR containing executable before/after test proof and a 1-page summary inside the PR, in exchange for anonymized case-study permission only.
 
-## Scope & Compliance Boundary
-This service is a pre-launch / release-gate engineering verification suite delivered via GitHub PR on branches and synthetic fixtures. It is not a formal legal, SOC 2, HIPAA, or GDPR compliance certification, and merge/deployment remains under owner control.
+## Scope & Boundaries
+This tool and pilot review run strictly on Git branches and synthetic test fixtures (`@electric-sql/pglite` 16.4 local shim + Node restore script — not hosted GoTrue or live production Supabase). Merge and deployment remain under owner control. No warranty, no SLA, and not a formal legal, SOC 2, HIPAA, or GDPR compliance certification.
